@@ -1,0 +1,25 @@
+name: Deploy Website via FTP
+
+on:
+  push:
+    branches:
+      - main # Ganti dengan 'master' jika branch default repository Anda adalah master
+
+jobs:
+  web-deploy:
+    name: 🚀 Deploy to Hosting
+    runs-on: ubuntu-latest
+    steps:
+      - name: 🚚 Ambil Kode Terbaru dari Repo
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: 📂 Sinkronisasi File ke Hosting via FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          server-dir: ./
+          log-level: verbose

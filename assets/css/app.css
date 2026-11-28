@@ -1,0 +1,21 @@
+/* Moover Portal - base styles. Brand tokens follow mooverstudio.com. */
+:root {
+    --bg: #fafaf8;
+    --surface: #ffffff;
+    --text: #111111;
+    --text-2: #52525b;
+    --border: #e5e5e5;
+    --accent: #315FF5;
+    --accent-2: #3EDEA6;
+    --radius: 12px;
+    --font: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Roboto, Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+    :root { --bg: #060e26; --surface: #0b1531; --text: #fafafa; --text-2: #a1a1aa; --border: #1c2541; }
+}
+* { box-sizing: border-box; margin: 0; }
+body { min-height: 100vh; background: var(--bg); color: var(--text); font-family: var(--font); }
+.shell { display: grid; place-content: center; justify-items: center; gap: 0.75rem; min-height: 100vh; padding: 1.5rem; text-align: center; }
+.logo { width: 9rem; margin-bottom: 1rem; }
+h1 { font-size: 1.75rem; letter-spacing: -0.02em; }
+p { color: var(--text-2); }

@@ -1,0 +1,10 @@
+# portal.mooverstudio.com - internal team portal. Never indexed.
+<IfModule mod_headers.c>
+    Header set X-Robots-Tag "noindex, nofollow"
+</IfModule>
+
+# Keep secrets and private folders unreachable from the web
+<FilesMatch "^\.(env|git)">
+    Require all denied
+</FilesMatch>
+RedirectMatch 404 ^/(storage|includes)(/|$)
