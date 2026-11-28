@@ -3,7 +3,8 @@ name: Deploy Website via FTP
 on:
   push:
     branches:
-      - main # Ganti dengan 'master' jika branch default repository Anda adalah master
+      - main
+  workflow_dispatch: # bisa dijalankan manual dari tab Actions
 
 jobs:
   web-deploy:
@@ -12,8 +13,6 @@ jobs:
     steps:
       - name: 🚚 Ambil Kode Terbaru dari Repo
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 2
 
       - name: 📂 Sinkronisasi File ke Hosting via FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
@@ -22,4 +21,13 @@ jobs:
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
           server-dir: ./
-          log-level: verbose
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/.github/**
+            **/node_modules/**
+            CLAUDE.md
+            README.md
+            .env
+            storage/**
+          log-level: standard
