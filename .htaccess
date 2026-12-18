@@ -7,4 +7,11 @@
 <FilesMatch "^\.(env|git)">
     Require all denied
 </FilesMatch>
-RedirectMatch 404 ^/(storage|includes)(/|$)
+
+Options -Indexes
+RewriteEngine On
+RewriteRule ^(storage|includes|views|tools)(/|$) - [R=404,L]
+# Pretty URLs: /inbox, /blog/{slug} -> index.php?p=inbox&id=...
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^([a-z-]+)/?([a-z0-9-]*)/?$ index.php?p=$1&id=$2 [QSA,L]

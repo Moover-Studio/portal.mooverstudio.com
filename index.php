@@ -1,84 +1,42 @@
 <?php
-// portal.mooverstudio.com - internal portal for the Moover Studio team.
-// Login screen (UI only). Authentication is not wired up yet: the form does
-// not send anything until a backend exists (see CLAUDE.md).
-?>
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="robots" content="noindex, nofollow">
-    <title>Masuk | Moover Portal</title>
-    <link rel="icon" type="image/png" href="assets/img/favicon.png">
-    <link rel="stylesheet" href="assets/css/app.css?v=2">
-</head>
-<body>
-    <main class="auth">
-        <section class="auth-card" aria-labelledby="auth-title">
-            <img src="assets/img/logo-mooverstudio.png" alt="Moover Studio" class="logo" width="500" height="225">
+// portal.mooverstudio.com - internal dashboard for the Moover Studio team.
+// Front controller: .htaccess sends /{page}/{id} here as ?p=page&id=id.
+//   /masuk          login            /             summary
+//   /inbox[/{id}]   leads from the site (pricing calculator + contact form)
+//   /blog           articles         /blog/baru    new article      /blog/{slug}   edit
+//   /keluar         sign out (POST)
+// Data lives on mooverstudio.com and is read/written through its API (includes/api.php).
+require __DIR__ . '/includes/bootstrap.php';
+require __DIR__ . '/includes/api.php';
+require __DIR__ . '/includes/layout.php';
 
-            <header class="auth-head">
-                <h1 id="auth-title">Masuk ke Moover Portal</h1>
-                <p>Ruang kerja internal tim Moover Studio.</p>
-            </header>
+header('X-Robots-Tag: noindex, nofollow');
+header('X-Frame-Options: DENY');
+header('Referrer-Policy: same-origin');
 
-            <form class="auth-form" id="login-form" method="post" action="" novalidate>
-                <label class="field">
-                    <span>Email</span>
-                    <input type="email" name="email" autocomplete="username" placeholder="nama@mooverstudio.com" required>
-                </label>
+$page = preg_replace('/[^a-z-]/', '', $_GET['p'] ?? '');
+$id = preg_replace('/[^a-z0-9-]/', '', $_GET['id'] ?? '');
+$apiError = null;
 
-                <label class="field">
-                    <span>Kata sandi</span>
-                    <span class="field-password">
-                        <input type="password" name="password" id="password" autocomplete="current-password" placeholder="Kata sandi kamu" required>
-                        <button type="button" class="toggle-password" aria-controls="password" aria-pressed="false">Lihat</button>
-                    </span>
-                </label>
+if ($page === 'keluar' && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+    csrf_check();
+    logout();
+    redirect('masuk');
+}
 
-                <label class="check">
-                    <input type="checkbox" name="remember" value="1">
-                    <span>Ingat saya di perangkat ini</span>
-                </label>
+if (!current_user()) {
+    if ($page !== 'masuk') redirect('masuk');
+    require __DIR__ . '/views/login.php';
+    exit;
+}
+if ($page === 'masuk') redirect('');
 
-                <p class="form-note" id="form-note" role="status" hidden></p>
-
-                <button type="submit" class="btn-primary">Masuk</button>
-            </form>
-
-            <p class="auth-foot">Belum punya akun? Hubungi admin Moover Studio.</p>
-        </section>
-    </main>
-
-    <script>
-    (function () {
-        var form = document.getElementById('login-form');
-        var note = document.getElementById('form-note');
-        var pwd = document.getElementById('password');
-        var toggle = document.querySelector('.toggle-password');
-
-        toggle.addEventListener('click', function () {
-            var show = pwd.type === 'password';
-            pwd.type = show ? 'text' : 'password';
-            toggle.textContent = show ? 'Sembunyikan' : 'Lihat';
-            toggle.setAttribute('aria-pressed', show ? 'true' : 'false');
-        });
-
-        // UI only for now: validate, then explain that login isn't active yet.
-        form.addEventListener('submit', function (e) {
-            e.preventDefault();
-            form.classList.add('was-validated');
-            note.hidden = false;
-            if (!form.checkValidity()) {
-                note.className = 'form-note is-error';
-                note.textContent = 'Isi email dan kata sandi dengan benar.';
-                return;
-            }
-            note.className = 'form-note';
-            note.textContent = 'Login belum aktif. Sistem akun sedang disiapkan.';
-        });
-    })();
-    </script>
-</body>
-</html>
+$views = ['' => 'dashboard', 'inbox' => 'inbox', 'blog' => $id === '' ? 'blog-list' : 'blog-edit'];
+if (!isset($views[$page])) {
+    http_response_code(404);
+    layout_start('Tidak ditemukan', '');
+    echo '<div class="empty"><h1>Halaman tidak ditemukan</h1><p><a href="' . url() . '">Kembali ke ringkasan</a></p></div>';
+    layout_end();
+    exit;
+}
+require __DIR__ . '/views/' . $views[$page] . '.php';

@@ -1,5 +1,5 @@
 # Moover Portal
 
-Internal portal for the Moover Studio team at portal.mooverstudio.com. See CLAUDE.md for the rules and stack.
+Internal dashboard for the Moover Studio team at portal.mooverstudio.com: lead inbox (contact form + pricing calculator) and blog CMS for mooverstudio.com. See CLAUDE.md for rules, structure and the API.
 
-Local: http://localhost/portal.mooverstudio/
+Local: http://localhost/portal.mooverstudio/ (copy `.env.example` to `.env` first).

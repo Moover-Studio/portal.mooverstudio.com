@@ -30,4 +30,6 @@ jobs:
             README.md
             .env
             storage/**
+            tools/**
+            .env.example
           log-level: standard
