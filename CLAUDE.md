@@ -31,4 +31,4 @@ Routes: `meta`, `leads`, `lead.update`, `lead.delete`, `posts`, `post`, `post.sa
 
 ## Stack
 Plain PHP 8, no database (XAMPP locally: http://localhost/portal.mooverstudio/).
-Deploy: push to `main` triggers FTP deploy (`.github/workflows/deploy.yml`, secrets `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD`). `.env`, `storage/` and `tools/` are not uploaded: put `.env` on the server by hand.
+Deploy: push to `main` triggers FTP deploy (`.github/workflows/deploy.yml`, secrets `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD`). `storage/` and `tools/` are not uploaded. The live `.env` is written by the workflow from the repository secret `PORTAL_ENV` (the whole file, with the live URLs `https://mooverstudio.com/...`); to change a user or the token, update that secret and re-run the workflow (Actions > Deploy > Run workflow). The server's `.htaccess` blocks `.env` from the web.

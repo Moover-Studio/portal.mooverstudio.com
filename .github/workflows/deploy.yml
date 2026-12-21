@@ -14,6 +14,19 @@ jobs:
       - name: 🚚 Ambil Kode Terbaru dari Repo
         uses: actions/checkout@v4
 
+      # .env is never in the repo: its whole content lives in the repository secret PORTAL_ENV
+      # (Settings > Secrets and variables > Actions) and is written here just before the upload.
+      - name: 🔑 Tulis .env dari secret PORTAL_ENV
+        env:
+          PORTAL_ENV: ${{ secrets.PORTAL_ENV }}
+        run: |
+          if [ -z "$PORTAL_ENV" ]; then
+            echo "::warning::Secret PORTAL_ENV belum diisi, .env tidak dikirim ke server."
+          else
+            printf '%s\n' "$PORTAL_ENV" > .env
+            grep -q '^PORTAL_USERS=' .env || { echo "::error::PORTAL_ENV tidak berisi PORTAL_USERS"; exit 1; }
+          fi
+
       - name: 📂 Sinkronisasi File ke Hosting via FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
@@ -28,7 +41,6 @@ jobs:
             **/node_modules/**
             CLAUDE.md
             README.md
-            .env
             storage/**
             tools/**
             .env.example
